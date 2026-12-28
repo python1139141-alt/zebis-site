@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { CATEGORIES, DOMAINS } from "../../lib/data";
-import { AutoText, CAT_KEYS, T } from "../../lib/i18n";
+import { CATEGORIES, DOMAINS , CAT_KEYS} from "../../lib/data";
+import { AutoText, T } from "../../lib/i18n";
 
 export const metadata = {
   title: "About ZEBIS",

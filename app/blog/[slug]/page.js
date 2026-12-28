@@ -11,8 +11,9 @@ import {
   domainBySlug,
   formatDate,
   relatedArticles,
+  CAT_KEYS,
 } from "../../../lib/data";
-import { AutoText, CAT_KEYS, T } from "../../../lib/i18n";
+import { AutoText, T } from "../../../lib/i18n";
 
 export function generateStaticParams() {
   return ARTICLES.map((a) => ({ slug: a.slug }));

@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { CATEGORIES } from "../lib/data";
-import { LANGS, CAT_KEYS, useLang } from "../lib/i18n";
+import { CATEGORIES , CAT_KEYS} from "../lib/data";
+import { LANGS, useLang } from "../lib/i18n";
 
 // Opaque compact header. Search lives in the hero (home) and /search page;
 // the header only carries a Search button so there is no duplicate search box.

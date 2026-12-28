@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { AutoText, CAT_KEYS, useLang } from "../lib/i18n";
+import { AutoText, useLang } from "../lib/i18n";
 import Cover from "./Cover";
-import { categoryBySlug, domainBySlug, formatDate } from "../lib/data";
+import { categoryBySlug, domainBySlug, formatDate , CAT_KEYS} from "../lib/data";
 
 export default function ArticleCard({ article, variant = "" }) {
   const { t, lang } = useLang();

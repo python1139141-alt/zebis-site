@@ -2,13 +2,14 @@ import Link from "next/link";
 import Image from "next/image";
 import ArticleCard from "../components/ArticleCard";
 import SearchForm from "../components/SearchForm";
-import { AutoText, CAT_KEYS, T } from "../lib/i18n";
+import { T } from "../lib/i18n";
 import {
   ARTICLES,
   CATEGORIES,
   DOMAINS,
   DUMMY_CHART,
   articlesInCategory,
+  CAT_KEYS,
 } from "../lib/data";
 
 export const metadata = {
@@ -158,13 +159,13 @@ export default function HomePage() {
           </div>
           <div className="insights-grid">
             <div className="chart-box" data-reveal>
-              <h3><AutoText text={DUMMY_CHART.title} /></h3>
+              <h3><T k="chartTitle" /></h3>
               <p className="chart-note">
-                <AutoText text={DUMMY_CHART.note} /> <span className="dummy-badge"><T k="dummyData" /></span>
+                <T k="chartNote" /> <span className="dummy-badge"><T k="dummyData" /></span>
               </p>
               {DUMMY_CHART.bars.map((bar, i) => (
                 <div className="chart-row" key={bar.label}>
-                  <span><AutoText text={bar.label} /></span>
+                  <span><T k={CAT_KEYS[CATEGORIES[i].slug] + "_short"} /></span>
                   <div className="chart-track">
                     <div
                       data-bar

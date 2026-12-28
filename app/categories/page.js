@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
-import { CATEGORIES, articlesInCategory } from "../../lib/data";
-import { CAT_KEYS, T } from "../../lib/i18n";
+import { CATEGORIES, articlesInCategory , CAT_KEYS} from "../../lib/data";
+import { T } from "../../lib/i18n";
 
 export const metadata = {
   title: "Categories",

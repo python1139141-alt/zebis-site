@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { CAT_KEYS, useLang } from "../lib/i18n";
-import { CATEGORIES, DOMAINS } from "../lib/data";
+import { useLang } from "../lib/i18n";
+import { CATEGORIES, DOMAINS , CAT_KEYS} from "../lib/data";
 
 export default function Footer() {
   const { t } = useLang();

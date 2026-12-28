@@ -73,12 +73,17 @@ How it works in this static prototype (`lib/i18n.js`):
 - UI chrome (nav, headings, buttons, categories, domains, footer, dummy
   labels, voice player) uses a hand-written fr/es/ar dictionary, so
   design-critical text is exact and instant.
-- Article titles, excerpts, body, tags and chart labels are auto-translated
-  in the browser via a free no-key API (MyMemory, with the Google Translate
-  endpoint as backup), chunked under the ~500-character limit, batched, and
-  cached in memory + localStorage. If the API is rate-limited or down, the
-  English text stays visible — the page never breaks. A small
-  "Translating…" pill shows while content is being translated.
+- The 14 dummy articles (titles, excerpts, tags and full body paragraphs),
+  about-page paragraphs and chart strings are pre-translated into fr/es/ar
+  in `lib/pretranslations.js`, so the demo visibly translates instantly with
+  no network dependency (free translation APIs are rate-limited/blocked on
+  some networks). The voice player reads the translated text in the
+  selected language.
+- Any other/new text is auto-translated in the browser via a free no-key
+  API (MyMemory, with the Google Translate endpoint as backup), chunked
+  under the ~500-character limit, batched, and cached in memory +
+  localStorage. If the API is rate-limited or down, the English text stays
+  visible — the page never breaks.
 
 **Production:** move content translation to publish time — when an article
 is published, translate it once on the server with a paid quality service

@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import ArticleCard from "../../../components/ArticleCard";
-import { CATEGORIES, articlesInCategory, categoryBySlug } from "../../../lib/data";
-import { CAT_KEYS, T } from "../../../lib/i18n";
+import { CATEGORIES, articlesInCategory, categoryBySlug , CAT_KEYS} from "../../../lib/data";
+import { T } from "../../../lib/i18n";
 
 export function generateStaticParams() {
   return CATEGORIES.map((c) => ({ slug: c.slug }));
