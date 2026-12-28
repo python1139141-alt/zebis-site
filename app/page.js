@@ -1,6 +1,7 @@
 import Link from "next/link";
 import ArticleCard from "../components/ArticleCard";
 import Cover from "../components/Cover";
+import SearchForm from "../components/SearchForm";
 import {
   ARTICLES,
   CATEGORIES,
@@ -26,37 +27,61 @@ export default function HomePage() {
   return (
     <>
       <section className="hero">
-        <div className="container hero-inner">
-          <p className="eyebrow">ZEBIS · Impact Beyond Boundaries</p>
-          <h1>Get facts and insights on topics that matter</h1>
-          <p className="hero-lede">
-            Research and practical ideas across health, education, social
-            justice, the environment and inclusive growth — written plainly,
-            with sources shown.
-          </p>
-          <form className="hero-search" action="/search/" method="get" role="search">
-            <label className="sr-only" htmlFor="hero-q">
-              Search articles
-            </label>
-            <input id="hero-q" name="q" type="search" placeholder="Search topics, e.g. climate, schools, jobs" />
-            <button type="submit">Search</button>
-          </form>
-          <p className="hero-domains">
-            Browse by domain:{" "}
-            {DOMAINS.map((d, i) => (
-              <span key={d.slug}>
-                {i > 0 ? " · " : ""}
-                <Link href={`/domains/${d.slug}/`}>{d.name}</Link>
-              </span>
+        <div className="container hero-grid">
+          <div className="hero-inner" data-hero>
+            <p className="eyebrow">ZEBIS · Impact Beyond Boundaries</p>
+            <h1>Get facts and insights on topics that matter</h1>
+            <p className="hero-lede">
+              Research and practical ideas across health, education, social
+              justice, the environment and inclusive growth — written plainly,
+              with sources shown.
+            </p>
+            <SearchForm
+              className="hero-search"
+              inputId="hero-q"
+              placeholder="Search topics, e.g. climate, schools, jobs"
+            />
+            <p className="hero-domains">
+              Browse by domain:{" "}
+              {DOMAINS.map((d, i) => (
+                <span key={d.slug}>
+                  {i > 0 ? " · " : ""}
+                  <Link href={`/domains/${d.slug}/`}>{d.name}</Link>
+                </span>
+              ))}
+            </p>
+          </div>
+          <aside className="hero-panel" data-hero aria-label="Planned coverage at a glance">
+            <div className="hero-panel-head">
+              <h2>Coverage at a glance</h2>
+              <span className="dummy-badge">Dummy data</span>
+            </div>
+            <p className="hero-panel-note">{DUMMY_CHART.title}. {DUMMY_CHART.note}</p>
+            {DUMMY_CHART.bars.slice(0, 5).map((bar, i) => (
+              <div className="chart-row compact" key={bar.label}>
+                <span>{bar.label}</span>
+                <div className="chart-track">
+                  <div
+                    data-bar
+                    data-bar
+                    className={i % 2 ? "chart-bar green" : "chart-bar"}
+                    style={{ width: `${Math.round((bar.value / maxBar) * 100)}%` }}
+                  />
+                </div>
+                <span className="chart-value">{bar.value}</span>
+              </div>
             ))}
-          </p>
+            <p className="hero-panel-foot">
+              Seven categories, three domains, one article a day — planned.
+            </p>
+          </aside>
         </div>
       </section>
 
       <section className="stats-strip" aria-label="About ZEBIS in numbers">
         <div className="container stats-grid">
-          <div className="stat"><strong>7</strong><span>core categories</span></div>
-          <div className="stat"><strong>3</strong><span>domains: country, individual, organization</span></div>
+          <div className="stat"><strong data-count="7">7</strong><span>core categories</span></div>
+          <div className="stat"><strong data-count="3">3</strong><span>domains: country, individual, organization</span></div>
           <div className="stat"><strong>Daily</strong><span>new articles planned</span></div>
           <div className="stat"><strong>Open</strong><span>free to read, with audio on every article</span></div>
         </div>
@@ -82,7 +107,7 @@ export default function HomePage() {
             <h2>Featured story</h2>
           </div>
           <div className="featured-grid">
-            <article className="featured-main">
+            <article className="featured-main" data-reveal>
               <Link href={`/blog/${featured.slug}/`} aria-hidden="true" tabIndex={-1}>
                 <Cover categorySlug={featured.category} large />
               </Link>
@@ -103,7 +128,7 @@ export default function HomePage() {
                 ZEBIS Team · {formatDate(featured.date)} · {featured.readingTime} min read
               </p>
             </article>
-            <div className="featured-side">
+            <div className="featured-side" data-reveal>
               {featuredSide.map((a) => (
                 <article key={a.slug}>
                   <p className="card-meta">
@@ -163,7 +188,7 @@ export default function HomePage() {
           <div className="section-head">
             <h2>Insights</h2>
           </div>
-          <div className="chart-box">
+          <div className="chart-box" data-reveal>
             <h3>{DUMMY_CHART.title}</h3>
             <p className="chart-note">{DUMMY_CHART.note}</p>
             {DUMMY_CHART.bars.map((bar, i) => (
@@ -171,6 +196,7 @@ export default function HomePage() {
                 <span>{bar.label}</span>
                 <div className="chart-track">
                   <div
+                    data-bar
                     className={i % 2 ? "chart-bar green" : "chart-bar"}
                     style={{ width: `${Math.round((bar.value / maxBar) * 100)}%` }}
                   />
@@ -189,7 +215,7 @@ export default function HomePage() {
           </div>
           <div className="category-grid">
             {CATEGORIES.map((c) => (
-              <div key={c.slug} className={`category-tile ${c.accent}`}>
+              <div key={c.slug} className={`category-tile ${c.accent}`} data-reveal>
                 <h3>
                   <Link href={`/categories/${c.slug}/`}>{c.name}</Link>
                 </h3>
@@ -214,15 +240,15 @@ export default function HomePage() {
             inclusion.
           </p>
           <div className="goals-grid">
-            <div className="goal">
+            <div className="goal" data-reveal>
               <h3>Peace and prosperity</h3>
               <p>Communities where every person can live with dignity, health, learning, fairness and opportunity.</p>
             </div>
-            <div className="goal">
+            <div className="goal" data-reveal>
               <h3>A living planet</h3>
               <p>Climate action that protects oceans, forests, farms and cities for future generations.</p>
             </div>
-            <div className="goal">
+            <div className="goal" data-reveal>
               <h3>Learning and care</h3>
               <p>Education and health services that reach everyone, including people far from a city.</p>
             </div>

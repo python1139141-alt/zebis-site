@@ -53,8 +53,9 @@ const SHAPES = {
 
 export default function Cover({ categorySlug, large = false }) {
   const category = categoryBySlug(categorySlug);
-  const accent = category?.accent === "green" ? "#149A6C" : "#0B4F8C";
-  const soft = category?.accent === "green" ? "#E7F3EE" : "#E8F0F7";
+  const accent = category?.accent === "green" ? "#0E9F6E" : "#0A4D8C";
+  const deep = category?.accent === "green" ? "#0B6B4A" : "#062E52";
+  const soft = category?.accent === "green" ? "#E9F5EF" : "#EAF1F8";
   return (
     <svg
       className={large ? "cover cover-large" : "cover"}
@@ -64,13 +65,20 @@ export default function Cover({ categorySlug, large = false }) {
       preserveAspectRatio="xMidYMid slice"
     >
       <rect width="300" height="150" fill={soft} />
+      {/* data-grid backdrop: faint rules + dots, like a chart sheet */}
       {[30, 60, 90, 120].map((y) => (
         <line key={y} x1="0" y1={y} x2="300" y2={y} stroke="#ffffff" strokeWidth="1" />
       ))}
-      <g stroke={accent} fill={accent} strokeLinecap="square">
+      {[50, 100, 150, 200, 250].map((x) => (
+        <line key={x} x1={x} y1="0" x2={x} y2="150" stroke="#ffffff" strokeWidth="1" opacity="0.6" />
+      ))}
+      <circle cx="252" cy="34" r="46" fill={accent} opacity="0.10" />
+      <circle cx="252" cy="34" r="46" fill="none" stroke={accent} strokeWidth="1" opacity="0.35" />
+      <g stroke={deep} fill={accent} strokeLinecap="round" strokeLinejoin="round">
         {SHAPES[categorySlug] || SHAPES.health}
       </g>
-      <rect x="0" y="146" width="300" height="4" fill={accent} />
+      <rect x="0" y="145" width="196" height="5" fill={deep} />
+      <rect x="196" y="145" width="104" height="5" fill={accent} />
     </svg>
   );
 }

@@ -1,54 +1,75 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 import { CATEGORIES } from "../lib/data";
+import SearchForm from "./SearchForm";
+
+const NAV = [
+  { href: "/", label: "Home" },
+  { href: "/blog/", label: "Latest articles" },
+  { href: "/categories/", label: "Categories" },
+];
+const NAV_AFTER = [
+  { href: "/about/", label: "About" },
+  { href: "/contact/", label: "Contact" },
+];
 
 export default function Header() {
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const pathname = usePathname() || "/";
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  const isCurrent = (href) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
+  const navLink = ({ href, label }) => (
+    <Link
+      key={href}
+      href={href}
+      onClick={() => setOpen(false)}
+      className={isCurrent(href) ? "nav-link current" : "nav-link"}
+      aria-current={isCurrent(href) ? "page" : undefined}
+    >
+      {label}
+    </Link>
+  );
+
   return (
-    <header className="site-header">
+    <header className={scrolled ? "site-header scrolled" : "site-header"}>
       <div className="header-top container">
         <Link href="/" className="logo" aria-label="ZEBIS home">
-          <span className="logo-mark" aria-hidden="true">
-            Z
-          </span>
+          <span className="logo-mark" aria-hidden="true">Z</span>
           <span className="logo-text">
             ZEBIS
             <small>Impact Beyond Boundaries</small>
           </span>
         </Link>
-        <form className="header-search" action="/search/" method="get" role="search">
-          <label className="sr-only" htmlFor="header-q">
-            Search articles
-          </label>
-          <input id="header-q" name="q" type="search" placeholder="Search topics, e.g. clean water" />
-          <button type="submit">Search</button>
-        </form>
-        <button
-          className="nav-toggle"
-          aria-expanded={open}
-          aria-controls="main-nav"
-          onClick={() => setOpen(!open)}
-        >
+        <SearchForm className="header-search" inputId="header-q" placeholder="Search topics, e.g. clean water" />
+        <button className="nav-toggle" aria-expanded={open} aria-controls="main-nav" onClick={() => setOpen(!open)}>
+          <span className="nav-toggle-bars" aria-hidden="true"><span /><span /><span /></span>
           Menu
         </button>
       </div>
       <nav id="main-nav" className={open ? "main-nav open" : "main-nav"} aria-label="Main">
         <div className="container nav-inner">
-          <Link href="/" onClick={() => setOpen(false)}>Home</Link>
-          <Link href="/blog/" onClick={() => setOpen(false)}>Latest articles</Link>
-          <Link href="/categories/" onClick={() => setOpen(false)}>Categories</Link>
+          {NAV.map(navLink)}
           <span className="nav-group-label">Domains</span>
-          <Link href="/domains/country/" onClick={() => setOpen(false)}>Country</Link>
-          <Link href="/domains/individual/" onClick={() => setOpen(false)}>Individual</Link>
-          <Link href="/domains/organization/" onClick={() => setOpen(false)}>Organization</Link>
-          <Link href="/about/" onClick={() => setOpen(false)}>About</Link>
-          <Link href="/contact/" onClick={() => setOpen(false)}>Contact</Link>
+          {navLink({ href: "/domains/country/", label: "Country" })}
+          {navLink({ href: "/domains/individual/", label: "Individual" })}
+          {navLink({ href: "/domains/organization/", label: "Organization" })}
+          {NAV_AFTER.map(navLink)}
         </div>
         <div className="container category-strip">
           {CATEGORIES.map((c) => (
-            <Link key={c.slug} href={`/categories/${c.slug}/`} onClick={() => setOpen(false)}>
+            <Link key={c.slug} href={`/categories/${c.slug}/`} onClick={() => setOpen(false)}
+              className={isCurrent(`/categories/${c.slug}/`) ? "current" : undefined}>
               {c.short}
             </Link>
           ))}

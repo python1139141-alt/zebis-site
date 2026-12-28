@@ -6,7 +6,7 @@ export default function ArticleCard({ article }) {
   const category = categoryBySlug(article.category);
   const domain = domainBySlug(article.domain);
   return (
-    <article className="card">
+    <article className="card" data-reveal>
       <Link href={`/blog/${article.slug}/`} className="card-cover" tabIndex={-1} aria-hidden="true">
         <Cover categorySlug={article.category} />
       </Link>
