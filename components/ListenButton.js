@@ -19,7 +19,10 @@ export default function ListenButton({ title, paragraphs }) {
   const [supported, setSupported] = useState(true);
   const [status, setStatus] = useState("idle"); // idle | playing | paused
   const [busy, setBusy] = useState(false); // translating before speech starts
-  const [mainVisible, setMainVisible] = useState(true);
+  // Start assuming the main player is off screen so the sticky mini
+  // player is available immediately on mobile (where the main player
+  // sits below the hero); the effect below corrects this on mount.
+  const [mainVisible, setMainVisible] = useState(false);
   const { lang: siteLang, t } = useLang();
   const lang = VOICE[siteLang] || "en-US";
   const [rate, setRate] = useState(1);
@@ -89,7 +92,15 @@ export default function ListenButton({ title, paragraphs }) {
   // Sticky mini player shows only when the main player is off screen.
   useEffect(() => {
     const el = mainRef.current;
-    if (!el || typeof IntersectionObserver === "undefined") return;
+    if (!el) return;
+    // Compute visibility immediately on mount (same 15%-visible rule as
+    // the observer) so the sticky player appears promptly when the main
+    // player starts below the fold, and hides at once when it does not.
+    const rect = el.getBoundingClientRect();
+    const visibleHeight =
+      Math.min(rect.bottom, window.innerHeight) - Math.max(rect.top, 0);
+    setMainVisible(rect.height > 0 && visibleHeight / rect.height >= 0.15);
+    if (typeof IntersectionObserver === "undefined") return;
     const observer = new IntersectionObserver(
       ([entry]) => setMainVisible(entry.isIntersecting),
       { threshold: 0.15 }

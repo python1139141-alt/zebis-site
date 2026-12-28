@@ -735,3 +735,28 @@ body{overflow-x:clip}
 .site-footer nav a:hover{color:var(--green-deep)}
 .translating-pill{border-color:var(--green-border)}
 .translating-spinner{border-color:var(--mint-band);border-top-color:var(--green)}
+
+/* ===== <=900px article: voice player up top, not buried at the bottom =====
+   On mobile the sidebar stacks after the whole article, so the main
+   Listen player sat at the very bottom and Shahbaz could not see the
+   voice option. display:contents lifts article + sidebar children into
+   one grid so order can place the player right after title/meta/hero,
+   before the article body. Related/categories boxes stay after the
+   article. Desktop (>900px) keeps the sticky sidebar layout unchanged. */
+@media (max-width:900px){
+  .article-layout{grid-template-columns:minmax(0,1fr);gap:0}
+  .article-wrap,.article-sidebar{display:contents}
+  .article-wrap>*,.article-sidebar>*{min-width:0}
+  .article-wrap>.card-meta{order:1}
+  .article-wrap>h1{order:2}
+  .article-wrap>.article-standfirst{order:3}
+  .article-wrap>.article-byline{order:4}
+  .article-wrap>.article-hero{order:5}
+  .article-wrap>.img-caption{order:6}
+  .article-sidebar>.listen-box{order:7;margin:4px 0 24px}
+  .article-wrap>.dummy-notice{order:8}
+  .article-wrap>.article-body{order:9}
+  .article-wrap>.tag-list{order:10}
+  .article-wrap>p:last-child{order:11}
+  .article-sidebar>.side-box{order:12;margin-top:24px}
+}
