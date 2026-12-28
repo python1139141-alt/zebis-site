@@ -57,7 +57,10 @@ export default function Motion() {
           transformOrigin: "left center",
           duration: 0.9,
           ease: "power3.out",
-          scrollTrigger: { trigger: bar, start: "top 92%", once: true },
+          // Never pre-hide bars: on a fast scroll they must not sit empty
+          // waiting for a trigger that already passed.
+          immediateRender: false,
+          scrollTrigger: { trigger: bar, start: "top 96%", once: true },
         });
       });
 

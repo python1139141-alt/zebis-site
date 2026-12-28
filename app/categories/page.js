@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { CATEGORIES, articlesInCategory } from "../../lib/data";
 
 export const metadata = {
@@ -17,16 +18,18 @@ export default function CategoriesPage() {
           are dummy content for design preview.
         </p>
       </div>
-      <section className="section" style={{ borderTop: "none", paddingTop: 24 }}>
+      <section className="section" style={{ paddingTop: 24 }}>
         <div className="category-grid">
           {CATEGORIES.map((c) => (
-            <div key={c.slug} className={`category-tile ${c.accent}`}>
-              <h3><Link href={`/categories/${c.slug}/`}>{c.name}</Link></h3>
-              <p>{c.description}</p>
-              <p className="byline">{articlesInCategory(c.slug).length} dummy articles</p>
-              <p style={{ marginTop: 12 }}>
-                <Link className="tile-link" href={`/categories/${c.slug}/`}>Read articles →</Link>
-              </p>
+            <div key={c.slug} className="category-tile" data-reveal>
+              <Image src={`${process.env.NEXT_PUBLIC_BASE_PATH || ""}${c.image}`} alt="" width={700} height={460}
+                sizes="(max-width: 680px) 100vw, 420px" />
+              <div className="tile-body">
+                <h3><Link href={`/categories/${c.slug}/`}>{c.name}</Link></h3>
+                <p>{c.description}</p>
+                <p>{articlesInCategory(c.slug).length} dummy articles · dummy picture</p>
+                <Link className="tile-link" href={`/categories/${c.slug}/`}>Read articles</Link>
+              </div>
             </div>
           ))}
         </div>

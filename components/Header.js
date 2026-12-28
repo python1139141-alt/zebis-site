@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { CATEGORIES } from "../lib/data";
-import SearchForm from "./SearchForm";
 
+// Opaque compact header. Search lives in the hero (home) and /search page;
+// the header only carries a Search button so there is no duplicate search box.
 const NAV = [
   { href: "/", label: "Home" },
   { href: "/blog/", label: "Latest articles" },
@@ -18,16 +19,7 @@ const NAV_AFTER = [
 
 export default function Header() {
   const [open, setOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname() || "/";
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
   const isCurrent = (href) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
   const navLink = ({ href, label }) => (
     <Link
@@ -42,7 +34,7 @@ export default function Header() {
   );
 
   return (
-    <header className={scrolled ? "site-header scrolled" : "site-header"}>
+    <header className="site-header">
       <div className="header-top container">
         <Link href="/" className="logo" aria-label="ZEBIS home">
           <span className="logo-mark" aria-hidden="true">Z</span>
@@ -51,11 +43,17 @@ export default function Header() {
             <small>Impact Beyond Boundaries</small>
           </span>
         </Link>
-        <SearchForm className="header-search" inputId="header-q" placeholder="Search topics, e.g. clean water" />
-        <button className="nav-toggle" aria-expanded={open} aria-controls="main-nav" onClick={() => setOpen(!open)}>
-          <span className="nav-toggle-bars" aria-hidden="true"><span /><span /><span /></span>
-          Menu
-        </button>
+        <div className="header-actions">
+          <Link href="/search/" className="header-search-btn" aria-label="Search articles">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" /><path d="m20 20-3.8-3.8" strokeLinecap="round" />
+            </svg>
+            Search
+          </Link>
+          <button className="nav-toggle" aria-expanded={open} aria-controls="main-nav" onClick={() => setOpen(!open)}>
+            Menu
+          </button>
+        </div>
       </div>
       <nav id="main-nav" className={open ? "main-nav open" : "main-nav"} aria-label="Main">
         <div className="container nav-inner">

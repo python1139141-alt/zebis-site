@@ -65,3 +65,10 @@ included in this prototype.
 - Dummy articles and dummy chart data throughout
 - Contact form is layout-only
 - Real content, sources, hosting/domain setup and payment terms pending
+
+## Design v2 (2026-12-28)
+Light blue main colour scheme (#DCEFFF bands, #0A7CC4 buttons, green accent,
+black text), dummy photographs in `public/images/` (free-license Unsplash,
+labelled "Dummy picture" on the site), pill buttons for domains/categories,
+pretty listen player. `next.config.mjs` sets `basePath: "/zebis-site"` for
+GitHub Pages — remove it (and the env var) when moving to zebis.org.
