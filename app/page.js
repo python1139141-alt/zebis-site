@@ -41,8 +41,8 @@ export default function HomePage() {
             />
             <div className="pill-row">
               <span className="pill-label"><T k="browseDomain" /></span>
-              {DOMAINS.map((d) => (
-                <Link key={d.slug} className="pill" href={`/domains/${d.slug}/`}>
+              {DOMAINS.map((d, i) => (
+                <Link key={d.slug} className={i % 2 ? "pill green" : "pill"} href={`/domains/${d.slug}/`}>
                   <T k={d.slug} />
                 </Link>
               ))}
@@ -181,8 +181,8 @@ export default function HomePage() {
               <h3><T k="popularTopics" /></h3>
               <p><T k="popularText" /></p>
               <div className="pill-row">
-                {CATEGORIES.map((c) => (
-                  <Link key={c.slug} className="pill" href={`/categories/${c.slug}/`}>
+                {CATEGORIES.map((c, i) => (
+                  <Link key={c.slug} className={i % 2 ? "pill green" : "pill"} href={`/categories/${c.slug}/`}>
                     <T k={CAT_KEYS[c.slug] + "_short"} />
                   </Link>
                 ))}

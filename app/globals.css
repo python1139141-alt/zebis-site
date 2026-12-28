@@ -1,11 +1,16 @@
-/* ZEBIS v2 — light blue, full and pretty (Shahbaz's taste, 2026-12-28).
-   Palette: sky bands #DCEFFF / #EAF4FE, primary blue #0B6BCB,
-   deep blue #084E8A, green accent #0E9F6E, black text #111418. */
+/* ZEBIS — light blue main + logo green second colour (2026-12-28).
+   Light blue: bands #DCEFFF / #EAF4FE, primary #0A7CC4, deep #075E96.
+   Green sampled from public/images/zebis-logo.jpg: mint bg #98F0D8,
+   map dots #42E097 / #2DAD9C, navy #001776. Accessible family derived
+   from those: mint #98F0D8, mint-soft #DFFBF0, vivid #12A150 (bars/wave),
+   medium #0B7A55 (white text 5.34:1), deep #075C3E (text 8.05:1).
+   Black text #111418. */
 :root{
   --bg:#F4FAFF; --surface:#FFFFFF; --band:#DCEFFF; --band-soft:#EAF4FE;
   --text:#111418; --muted:#43566B; --primary:#0A7CC4; --primary-deep:#075E96;
-  --sky:#2FA8EC; --green:#0E9F6E; --green-deep:#0B6B4A; --border:#BFDDF5;
-  --ring:#0A7CC4; --radius:16px; --shadow:0 10px 30px rgba(8,78,138,.14);
+  --sky:#2FA8EC; --green:#0B7A55; --green-vivid:#12A150; --green-deep:#075C3E;
+  --mint:#98F0D8; --mint-soft:#DFFBF0; --mint-band:#C9F6E4; --green-border:#57C79B;
+  --border:#BFDDF5; --ring:#0B7A55; --radius:16px; --shadow:0 10px 30px rgba(8,78,138,.14);
   --shadow-sm:0 4px 14px rgba(8,78,138,.12);
 }
 *{box-sizing:border-box}
@@ -608,3 +613,125 @@ body{overflow-x:clip}
   .nav-toggle-text{display:none}
   .nav-toggle{padding:10px 13px}
 }
+
+/* ===== Logo-green adjustment (2026-12-28, Shahbaz: green properly use karo,
+   logo se match ho, alag na lagay) =====
+   Light blue stays the main pretty colour; logo green is now the clear
+   second colour on every page. Mint #98F0D8 is the logo's own background,
+   so header/footer logo chips sit on the same mint used across the site. */
+::selection{background:var(--mint);color:var(--text)}
+.eyebrow{color:var(--green-deep)}
+.btn:not(.btn-primary):not(.btn-green){border-color:var(--green);color:var(--green-deep)}
+.btn:not(.btn-primary):not(.btn-green):hover{background:var(--mint-soft)}
+.cat-label.green{background:var(--mint-band);color:var(--green-deep)}
+.pill.green{background:var(--mint-soft)}
+
+/* Header: blue-to-green accent line, logo chip on logo mint */
+.site-header{border-bottom:0}
+.site-header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;
+  background:linear-gradient(90deg,var(--sky),var(--primary) 45%,var(--green-vivid) 80%,var(--mint))}
+.logo-img,.footer-logo-img{background:var(--mint);border-color:var(--green-border)}
+.header-search-btn:hover{background:var(--mint-band)}
+.lang-btn{border-color:var(--green-border)}
+.lang-btn:hover{background:var(--mint-soft)}
+.lang-panel{border-color:var(--green-border)}
+.lang-option:hover{background:var(--mint-soft)}
+.lang-option.selected{background:var(--mint-band);color:var(--green-deep)}
+.lang-option.selected .lang-option-code{color:var(--green-deep)}
+.nav-toggle{background:linear-gradient(120deg,var(--primary),var(--green))}
+.main-nav{background:linear-gradient(90deg,var(--band-soft),var(--mint-soft))}
+.nav-link:hover{background:var(--mint-soft)}
+.nav-link.current{background:linear-gradient(120deg,var(--primary),var(--green));color:#fff}
+.category-strip a:nth-child(even){background:var(--mint-soft);
+  border-color:var(--green-border);color:var(--green-deep)}
+.category-strip a:nth-child(even):hover{background:var(--mint-band)}
+.category-strip a.current{background:var(--green);border-color:var(--green);color:#fff}
+
+/* Hero: light blue flowing into logo mint */
+.hero{background:linear-gradient(120deg,#CDE9FF 0%,var(--band) 52%,var(--mint-band) 115%)}
+.hero h1 .hl{text-decoration:underline;text-decoration-color:var(--mint);
+  text-decoration-thickness:7px;text-underline-offset:6px}
+.hero-search{border-color:var(--green-border)}
+.hero-search button,.search-page-form button{
+  background:linear-gradient(120deg,var(--primary),var(--green))}
+.hero-search button:hover,.search-page-form button:hover{
+  background:linear-gradient(120deg,var(--primary-deep),var(--green-deep))}
+.hero-chip.chip-b{background:var(--mint-soft);border:1.5px solid var(--green-border)}
+
+/* Stats: blue-to-mint strip, alternating blue/green numbers */
+.stats-strip{background:linear-gradient(90deg,var(--band),var(--mint-band));
+  border-top:2px solid var(--green-border);border-bottom:2px solid var(--green-border)}
+.stat:nth-child(even) strong{color:var(--green)}
+
+/* Sections, cards, trending */
+.section-head h2::after{width:78px;height:6px;
+  background:linear-gradient(90deg,var(--sky),var(--green-vivid),var(--mint))}
+.card:hover{border-color:var(--green-border)}
+.trending-main{border-top:5px solid var(--green-vivid)}
+.trending-grid .mini-card:nth-child(odd){border-top:5px solid var(--sky)}
+.trending-grid .mini-card:nth-child(even){border-top:5px solid var(--green-vivid)}
+.category-tile:nth-child(even) .tile-body{
+  background:linear-gradient(180deg,transparent,rgba(7,92,62,.88) 55%)}
+.category-tile:nth-child(even) .tile-link{color:var(--green-deep)}
+.category-tile .tile-link:hover{background:var(--mint-band)}
+.goal:nth-child(1){border-top-color:var(--sky)}
+.goal:nth-child(2){border-top-color:var(--green-vivid)}
+.goal:nth-child(3){border-top-color:var(--mint)}
+
+/* Insights chart + popular topics */
+.chart-bar.green{background:linear-gradient(90deg,var(--green-vivid),var(--green))}
+.chart-box .chart-row:nth-of-type(even) .chart-value{color:var(--green-deep)}
+.chart-track{background:linear-gradient(90deg,var(--band-soft),var(--mint-soft))}
+.side-panel{background:linear-gradient(160deg,#DCEFFF,var(--mint-band));
+  border-color:var(--green-border)}
+.side-panel h3{color:var(--green-deep)}
+
+/* Inner pages + article */
+.breadcrumbs a{color:var(--green-deep);font-weight:600}
+.topic-list a:nth-child(even){border-color:var(--green);color:var(--green-deep);
+  background:var(--mint-soft)}
+.topic-list a:nth-child(even):hover{background:var(--green);color:#fff}
+.article-byline span:nth-child(even){background:var(--mint-band);color:var(--green-deep)}
+.article-byline a{color:var(--green-deep)}
+.tag-list span:nth-child(even){background:var(--mint-soft);
+  border-color:var(--green-border);color:var(--green-deep)}
+.side-box{border-top:4px solid var(--sky)}
+.article-sidebar .side-box:nth-of-type(even){border-top-color:var(--green-vivid)}
+.side-box h3::after{content:"";display:block;width:44px;height:4px;border-radius:2px;
+  margin-top:6px;background:linear-gradient(90deg,var(--sky),var(--green-vivid))}
+.side-related a:hover strong{color:var(--green-deep)}
+.contact-form{border-top:5px solid var(--green-vivid)}
+.contact-form input:focus,.contact-form textarea:focus{
+  outline:3px solid var(--mint);border-color:var(--green)}
+.form-sent{background:var(--mint-soft);border-color:var(--green)}
+
+/* Voice player: blue-to-green play, green waveform */
+.listen-box{background:linear-gradient(155deg,var(--band-soft),var(--mint-soft));
+  border-color:var(--green-border)}
+.play-btn,.sticky-play-btn{
+  background:linear-gradient(140deg,var(--sky),var(--primary) 45%,var(--green));
+  box-shadow:0 12px 26px rgba(11,122,85,.35)}
+.waveform span,.sticky-wave span{background:var(--green-vivid)}
+.waveform span:nth-child(even),.sticky-wave span:nth-child(even){background:var(--sky)}
+.listen-lang{border-color:var(--green-border)}
+.listen-globe{fill:var(--green)}
+.speed-btn{border-color:var(--green-border)}
+.speed-btn:hover{background:var(--mint-soft)}
+.speed-btn.selected{background:var(--green);border-color:var(--green)}
+.listen-sticky{background:linear-gradient(155deg,#FFFFFF,var(--mint-soft));
+  border-color:var(--green-border);box-shadow:0 16px 36px rgba(11,122,85,.28)}
+.listen-sticky.is-playing .sticky-state{color:var(--green-deep)}
+.sticky-stop-btn{border-color:var(--green-border);color:var(--green-deep)}
+.sticky-stop-btn:hover{background:var(--mint-band)}
+
+/* Footer: light blue into mint, green headings */
+.site-footer{position:relative;border-top:0;
+  background:linear-gradient(120deg,var(--band),var(--mint-band))}
+.site-footer::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;
+  background:linear-gradient(90deg,var(--mint),var(--green-vivid) 35%,var(--primary) 75%,var(--sky))}
+.site-footer h3{color:var(--green-deep)}
+.site-footer h3::after{content:"";display:block;width:38px;height:4px;border-radius:2px;
+  margin-top:6px;background:linear-gradient(90deg,var(--green-vivid),var(--sky))}
+.site-footer nav a:hover{color:var(--green-deep)}
+.translating-pill{border-color:var(--green-border)}
+.translating-spinner{border-color:var(--mint-band);border-top-color:var(--green)}
