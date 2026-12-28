@@ -275,12 +275,74 @@ img{max-width:100%;display:block}
 .listen-progress-fill{height:100%;background:linear-gradient(90deg,var(--green),var(--primary));
   border-radius:999px;transition:width .5s ease;width:0}
 .listen-progress-label{font-size:.84rem;color:var(--muted);font-weight:600;margin:0 0 16px}
-.listen-controls{display:flex;gap:12px;flex-wrap:wrap;align-items:end}
-.listen-controls label{font-weight:700;font-size:.86rem;color:var(--primary-deep);display:grid;gap:5px;flex:1;min-width:118px}
-.listen-controls select{font:inherit;font-weight:600;padding:10px 12px;border:2px solid var(--sky);
-  border-radius:999px;background:#fff;color:var(--text);min-height:46px;cursor:pointer}
-.stop-btn{flex:0 0 auto}
+/* Controls: clean stacked grid, one clear control per row, no overlap */
+.listen-controls{display:grid;grid-template-columns:1fr;gap:14px}
+.listen-field{display:grid;gap:6px;min-width:0}
+.listen-field-label{font-weight:700;font-size:.86rem;color:var(--primary-deep)}
+.listen-lang{display:flex;align-items:center;gap:9px;font-weight:700;font-size:.95rem;
+  color:var(--primary-deep);background:#fff;border:2px solid var(--sky);
+  border-radius:999px;padding:0 16px;min-height:48px;box-sizing:border-box}
+.listen-globe{width:19px;height:19px;fill:var(--primary);flex:0 0 auto}
+.speed-group{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.speed-btn{font:inherit;font-weight:700;font-size:.95rem;color:var(--primary-deep);
+  background:#fff;border:2px solid var(--sky);border-radius:999px;min-height:48px;
+  padding:0 6px;cursor:pointer;transition:background .15s,color .15s,transform .1s}
+.speed-btn:hover{background:var(--band-soft)}
+.speed-btn:active{transform:scale(.97)}
+.speed-btn.selected{background:var(--primary);border-color:var(--primary);color:#fff;
+  box-shadow:var(--shadow-sm)}
+.speed-btn:focus-visible,.stop-btn:focus-visible,.play-btn:focus-visible,
+.sticky-play-btn:focus-visible,.sticky-stop-btn:focus-visible{
+  outline:3px solid var(--ring);outline-offset:2px}
+.stop-btn{width:100%;justify-content:center;min-height:48px;box-sizing:border-box}
+.stop-btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.stop-icon{width:15px;height:15px;fill:currentColor}
 .listen-note{font-size:.86rem;color:#33526E;margin:16px 0 0}
+
+/* Sticky mini player: fixed bottom pill on article pages, shown when the
+   main player is scrolled out of view. Body padding keeps footer/content
+   from hiding underneath it. */
+body:has(.listen-sticky){padding-bottom:96px}
+body:has(.listen-sticky) .translating-pill{bottom:104px}
+.listen-sticky{position:fixed;left:50%;transform:translate(-50%,0);
+  bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:70;
+  display:flex;align-items:center;gap:12px;width:min(560px,calc(100vw - 24px));
+  box-sizing:border-box;padding:10px 14px 14px;border-radius:999px;
+  background:linear-gradient(155deg,#FFFFFF,#DCEFFF);border:2px solid var(--sky);
+  box-shadow:0 16px 36px rgba(8,78,138,.28);
+  transition:transform .3s ease,opacity .3s ease}
+.listen-sticky.hidden{transform:translate(-50%,140%);opacity:0;pointer-events:none}
+.sticky-play-btn{flex:0 0 auto;width:52px;height:52px;border-radius:50%;border:0;
+  cursor:pointer;background:linear-gradient(140deg,var(--sky),var(--primary));
+  color:#fff;display:grid;place-items:center;
+  box-shadow:0 8px 20px rgba(8,78,138,.35);transition:transform .15s}
+.sticky-play-btn:hover{transform:scale(1.06)}
+.sticky-play-btn:active{transform:scale(.97)}
+.sticky-play-btn:disabled{opacity:.55;cursor:wait}
+.sticky-play-btn svg{width:23px;height:23px;fill:#fff}
+.sticky-wave{flex:0 1 92px;display:flex;align-items:center;gap:3px;height:34px;min-width:0}
+.sticky-wave span{flex:1;background:var(--sky);border-radius:3px;min-height:5px;opacity:.55}
+.listen-sticky.is-playing .sticky-wave span{opacity:1;animation:wave 1.1s ease-in-out infinite}
+.sticky-meta{display:grid;gap:1px;min-width:0;flex:1}
+.sticky-title{font-weight:800;font-size:.92rem;color:var(--primary-deep);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sticky-state{font-size:.8rem;font-weight:600;color:var(--muted);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sticky-stop-btn{flex:0 0 auto;width:46px;height:46px;border-radius:50%;cursor:pointer;
+  background:#fff;border:2px solid var(--sky);color:var(--primary-deep);
+  display:grid;place-items:center;transition:background .15s,transform .1s}
+.sticky-stop-btn:hover{background:var(--band-soft)}
+.sticky-stop-btn:active{transform:scale(.97)}
+.sticky-stop-btn:disabled{opacity:.4;cursor:not-allowed}
+.sticky-stop-btn svg{width:16px;height:16px;fill:currentColor}
+.sticky-progress{position:absolute;left:22px;right:22px;bottom:6px;height:4px;
+  background:#fff;border-radius:999px;overflow:hidden;border:1px solid var(--border)}
+[dir="rtl"] .sticky-play-btn svg{transform:scaleX(-1)}
+@media (prefers-reduced-motion:reduce){
+  .listen-box.is-playing .waveform span,.listen-sticky.is-playing .sticky-wave span,
+  .listen-state.playing .dot{animation:none}
+  .listen-sticky{transition:none}
+}
 
 /* Footer */
 .site-footer{background:var(--band);color:var(--text);border-top:3px solid var(--sky)}
@@ -357,8 +419,6 @@ img{max-width:100%;display:block}
   border:3px solid var(--band);border-top-color:var(--primary);
   animation:tr-spin .8s linear infinite}
 @keyframes tr-spin{to{transform:rotate(360deg)}}
-.listen-lang{font-weight:700;font-size:.9rem;color:var(--primary-deep);
-  background:#fff;border:2px solid var(--sky);border-radius:999px;padding:10px 16px}
 /* Longer French/Spanish words wrap instead of overflowing */
 .btn,.pill,.nav-link,.category-strip a,.topic-list a,.cat-label,.dummy-badge{
   white-space:normal;text-align:center;overflow-wrap:break-word}
@@ -521,10 +581,12 @@ body{overflow-x:clip}
   .listen-main{gap:14px}
   .play-btn{width:66px;height:66px}
   .waveform{height:48px;gap:3px}
-  .listen-controls{gap:10px}
-  .listen-controls label{min-width:0}
-  .listen-controls select{min-height:48px}
-  .stop-btn{min-height:48px}
+  .listen-controls{gap:12px}
+  .listen-lang,.speed-btn,.stop-btn{min-height:48px}
+  .listen-sticky{gap:10px;padding:9px 12px 13px}
+  .sticky-play-btn{width:50px;height:50px}
+  .sticky-wave{flex-basis:64px}
+  .sticky-stop-btn{width:44px;height:44px}
   .side-box{padding:20px 18px}
   .side-related img{width:76px;height:60px;flex-basis:76px}
   .related{margin-top:36px}
