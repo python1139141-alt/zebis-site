@@ -4,9 +4,11 @@ import { useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import ArticleCard from "./ArticleCard";
 import { ARTICLES, categoryBySlug } from "../lib/data";
+import { useLang } from "../lib/i18n";
 
 export default function SearchClient() {
   const params = useSearchParams();
+  const { t } = useLang();
   const [query, setQuery] = useState(params.get("q") || "");
 
   const results = useMemo(() => {
@@ -30,20 +32,19 @@ export default function SearchClient() {
     <>
       <form className="search-page-form" role="search" onSubmit={(e) => e.preventDefault()}>
         <label className="sr-only" htmlFor="search-q">
-          Search articles
+          {t("searchArticles")}
         </label>
         <input
           id="search-q"
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search by topic, category or keyword"
+          placeholder={t("searchPh")}
         />
       </form>
       <p className="result-count" aria-live="polite">
-        {results.length} {results.length === 1 ? "article" : "articles"}
-        {query.trim() ? ` for “${query.trim()}”` : ""} — all dummy content in
-        this prototype.
+        {results.length} {results.length === 1 ? t("article") : t("articles")}
+        {query.trim() ? ` ${t("forWord")} “${query.trim()}”` : ""} — {t("searchDummyNote")}
       </p>
       {results.length ? (
         <div className="card-grid">
@@ -52,10 +53,7 @@ export default function SearchClient() {
           ))}
         </div>
       ) : (
-        <p className="empty-note">
-          No articles match that search. Try a shorter word, for example
-          “water”, “school” or “jobs”.
-        </p>
+        <p className="empty-note">{t("noResults")}</p>
       )}
     </>
   );

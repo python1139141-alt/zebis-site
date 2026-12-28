@@ -2,10 +2,12 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { useLang } from "../lib/i18n";
 
 // Client-side search submit so the /zebis-site basePath on GitHub Pages
 // is respected (a plain form action="/search/" would escape the subpath).
-export default function SearchForm({ className, inputId, placeholder }) {
+export default function SearchForm({ className, inputId, placeholder, placeholderKey }) {
+  const { t } = useLang();
   const router = useRouter();
   const [q, setQ] = useState("");
   return (
@@ -18,7 +20,7 @@ export default function SearchForm({ className, inputId, placeholder }) {
       }}
     >
       <label className="sr-only" htmlFor={inputId}>
-        Search articles
+        {t("searchArticles")}
       </label>
       <input
         id={inputId}
@@ -26,9 +28,9 @@ export default function SearchForm({ className, inputId, placeholder }) {
         type="search"
         value={q}
         onChange={(e) => setQ(e.target.value)}
-        placeholder={placeholder}
+        placeholder={placeholderKey ? t(placeholderKey) : placeholder}
       />
-      <button type="submit">Search</button>
+      <button type="submit">{t("search")}</button>
     </form>
   );
 }

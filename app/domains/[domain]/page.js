@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import ArticleCard from "../../../components/ArticleCard";
 import { DOMAINS, articlesInDomain, domainBySlug } from "../../../lib/data";
+import { T } from "../../../lib/i18n";
 
 export function generateStaticParams() {
   return DOMAINS.map((d) => ({ domain: d.slug }));
@@ -28,11 +29,11 @@ export default async function DomainPage({ params }) {
     <div className="container">
       <div className="page-head">
         <p className="breadcrumbs">
-          <Link href="/">Home</Link> / Domains / {domain.name}
+          <Link href="/"><T k="home" /></Link> / <T k="domains" /> / <T k={domain.slug} />
         </p>
-        <p className="eyebrow">Domain</p>
-        <h1>{domain.name}</h1>
-        <p className="page-lede">{domain.description}</p>
+        <p className="eyebrow"><T k="domain" /></p>
+        <h1><T k={domain.slug} /></h1>
+        <p className="page-lede"><T k={"dom_" + domain.slug + "_d"} /></p>
       </div>
       <section className="section" style={{ borderTop: "none", paddingTop: 24 }}>
         <div className="card-grid">
@@ -41,10 +42,10 @@ export default async function DomainPage({ params }) {
           ))}
         </div>
         <div className="related">
-          <h2>Other domains</h2>
+          <h2><T k="otherDomains" /></h2>
           <div className="topic-list">
             {others.map((d) => (
-              <Link key={d.slug} href={`/domains/${d.slug}/`}>{d.name}</Link>
+              <Link key={d.slug} href={`/domains/${d.slug}/`}><T k={d.slug} /></Link>
             ))}
           </div>
         </div>

@@ -1,10 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import { useLang } from "../lib/i18n";
 
 // Dummy form: it does not send anywhere yet.
 export default function ContactForm() {
   const [sent, setSent] = useState(false);
+  const { t } = useLang();
   return (
     <form
       className="contact-form"
@@ -13,34 +15,28 @@ export default function ContactForm() {
         setSent(true);
       }}
     >
-      <p className="form-note">
-        Prototype form — messages are not sent or stored yet. This form shows
-        the layout only.
-      </p>
+      <p className="form-note">{t("formNote")}</p>
       <label>
-        Your name
+        {t("yourName")}
         <input name="name" type="text" required autoComplete="name" />
       </label>
       <label>
-        Email address
+        {t("email")}
         <input name="email" type="email" required autoComplete="email" />
       </label>
       <label>
-        Subject
+        {t("subject")}
         <input name="subject" type="text" required />
       </label>
       <label>
-        Message
+        {t("message")}
         <textarea name="message" rows={6} required />
       </label>
       <button type="submit" className="btn btn-primary">
-        Send message
+        {t("sendMessage")}
       </button>
       {sent ? (
-        <p className="form-sent" role="status">
-          Thank you. This is a dummy form in the prototype, so nothing was
-          sent. Real contact details will be added before launch.
-        </p>
+        <p className="form-sent" role="status">{t("formSent")}</p>
       ) : null}
     </form>
   );

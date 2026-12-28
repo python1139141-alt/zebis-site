@@ -2,6 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import ArticleCard from "../components/ArticleCard";
 import SearchForm from "../components/SearchForm";
+import { AutoText, CAT_KEYS, T } from "../lib/i18n";
 import {
   ARTICLES,
   CATEGORIES,
@@ -27,25 +28,21 @@ export default function HomePage() {
       <section className="hero">
         <div className="container hero-grid">
           <div data-hero>
-            <p className="eyebrow">ZEBIS · Impact Beyond Boundaries</p>
+            <p className="eyebrow"><T k="heroEyebrow" /></p>
             <h1>
-              Get facts and insights on <span className="hl">topics that matter</span>
+              <T k="heroTitleA" /> <span className="hl"><T k="heroTitleB" /></span>
             </h1>
-            <p className="hero-lede">
-              Research and practical ideas across health, education, social
-              justice, the environment and inclusive growth — written plainly,
-              with sources shown. Every article can also be listened to.
-            </p>
+            <p className="hero-lede"><T k="heroLede" /></p>
             <SearchForm
               className="hero-search"
               inputId="hero-q"
-              placeholder="Search topics, e.g. climate, schools, jobs"
+              placeholderKey="heroSearchPh"
             />
             <div className="pill-row">
-              <span className="pill-label">Browse by domain:</span>
+              <span className="pill-label"><T k="browseDomain" /></span>
               {DOMAINS.map((d) => (
                 <Link key={d.slug} className="pill" href={`/domains/${d.slug}/`}>
-                  {d.name}
+                  <T k={d.slug} />
                 </Link>
               ))}
             </div>
@@ -60,14 +57,14 @@ export default function HomePage() {
               sizes="(max-width: 1024px) 100vw, 560px"
             />
             <div className="hero-chip chip-a">
-              7 categories
-              <small>health to gender equality</small>
+              <T k="chipCats" />
+              <small><T k="chipCatsSub" /></small>
             </div>
             <div className="hero-chip chip-b">
-              Listen to articles
-              <small>audio on every story</small>
+              <T k="chipListen" />
+              <small><T k="chipListenSub" /></small>
             </div>
-            <span className="dummy-badge">Dummy picture</span>
+            <span className="dummy-badge"><T k="dummyPicture" /></span>
           </div>
         </div>
       </section>
@@ -76,10 +73,10 @@ export default function HomePage() {
       <section className="section" style={{ paddingTop: 34, paddingBottom: 6 }}>
         <div className="container">
           <div className="pill-row" aria-label="Categories">
-            <span className="pill-label">Categories:</span>
+            <span className="pill-label"><T k="categoriesLabel" /></span>
             {CATEGORIES.map((c, i) => (
               <Link key={c.slug} className={i % 2 ? "pill green" : "pill"} href={`/categories/${c.slug}/`}>
-                {c.short}
+                <T k={CAT_KEYS[c.slug] + "_short"} />
               </Link>
             ))}
           </div>
@@ -90,8 +87,8 @@ export default function HomePage() {
       <section className="section">
         <div className="container">
           <div className="section-head">
-            <h2>Trending articles</h2>
-            <Link href="/blog/">All articles →</Link>
+            <h2><T k="trending" /></h2>
+            <Link href="/blog/"><T k="allArticles" /> <span className="dir-arrow">→</span></Link>
           </div>
           <div className="trending-grid">
             {trending.map((a, i) => (
@@ -108,10 +105,10 @@ export default function HomePage() {
       {/* Stats strip */}
       <section className="stats-strip" aria-label="About ZEBIS in numbers">
         <div className="container stats-grid">
-          <div className="stat"><strong data-count="7">7</strong><span>core categories</span></div>
-          <div className="stat"><strong data-count="3">3</strong><span>domains: country, individual, organization</span></div>
-          <div className="stat"><strong>Daily</strong><span>new articles planned</span></div>
-          <div className="stat"><strong>Open</strong><span>free to read, with audio on every article</span></div>
+          <div className="stat"><strong data-count="7">7</strong><span><T k="statCats" /></span></div>
+          <div className="stat"><strong data-count="3">3</strong><span><T k="statDomains" /></span></div>
+          <div className="stat"><strong><T k="daily" /></strong><span><T k="statDaily" /></span></div>
+          <div className="stat"><strong><T k="open" /></strong><span><T k="statOpen" /></span></div>
         </div>
       </section>
 
@@ -119,8 +116,8 @@ export default function HomePage() {
       <section className="section band">
         <div className="container">
           <div className="section-head">
-            <h2>Explore by category</h2>
-            <Link href="/categories/">All categories →</Link>
+            <h2><T k="exploreCat" /></h2>
+            <Link href="/categories/"><T k="allCategories" /> <span className="dir-arrow">→</span></Link>
           </div>
           <div className="category-grid">
             {CATEGORIES.map((c) => (
@@ -128,9 +125,9 @@ export default function HomePage() {
                 <Image src={`${process.env.NEXT_PUBLIC_BASE_PATH || ""}${c.image}`} alt="" width={700} height={460}
                   sizes="(max-width: 680px) 100vw, 420px" />
                 <div className="tile-body">
-                  <h3><Link href={`/categories/${c.slug}/`}>{c.name}</Link></h3>
-                  <p>{articlesInCategory(c.slug).length} dummy articles · dummy picture</p>
-                  <Link className="tile-link" href={`/categories/${c.slug}/`}>Read articles</Link>
+                  <h3><Link href={`/categories/${c.slug}/`}><T k={CAT_KEYS[c.slug]} /></Link></h3>
+                  <p>{articlesInCategory(c.slug).length} <T k="dummyArticles" /></p>
+                  <Link className="tile-link" href={`/categories/${c.slug}/`}><T k="readArticles" /></Link>
                 </div>
               </div>
             ))}
@@ -142,8 +139,8 @@ export default function HomePage() {
       <section className="section">
         <div className="container">
           <div className="section-head">
-            <h2>Latest articles</h2>
-            <Link href="/blog/">View all →</Link>
+            <h2><T k="latest" /></h2>
+            <Link href="/blog/"><T k="viewAll" /> <span className="dir-arrow">→</span></Link>
           </div>
           <div className="card-grid">
             {latest.map((a) => (
@@ -157,17 +154,17 @@ export default function HomePage() {
       <section className="section band">
         <div className="container">
           <div className="section-head">
-            <h2>Insights</h2>
+            <h2><T k="insights" /></h2>
           </div>
           <div className="insights-grid">
             <div className="chart-box" data-reveal>
-              <h3>{DUMMY_CHART.title}</h3>
+              <h3><AutoText text={DUMMY_CHART.title} /></h3>
               <p className="chart-note">
-                {DUMMY_CHART.note} <span className="dummy-badge">Dummy data</span>
+                <AutoText text={DUMMY_CHART.note} /> <span className="dummy-badge"><T k="dummyData" /></span>
               </p>
               {DUMMY_CHART.bars.map((bar, i) => (
                 <div className="chart-row" key={bar.label}>
-                  <span>{bar.label}</span>
+                  <span><AutoText text={bar.label} /></span>
                   <div className="chart-track">
                     <div
                       data-bar
@@ -180,17 +177,17 @@ export default function HomePage() {
               ))}
             </div>
             <aside className="side-panel" data-reveal>
-              <h3>Popular topics</h3>
-              <p>Jump straight into a topic. Every article below is dummy content for design preview.</p>
+              <h3><T k="popularTopics" /></h3>
+              <p><T k="popularText" /></p>
               <div className="pill-row">
                 {CATEGORIES.map((c) => (
                   <Link key={c.slug} className="pill" href={`/categories/${c.slug}/`}>
-                    {c.short}
+                    <T k={CAT_KEYS[c.slug] + "_short"} />
                   </Link>
                 ))}
               </div>
               <p style={{ marginTop: 22 }}>
-                <Link className="btn btn-green" href="/blog/">Read latest articles</Link>
+                <Link className="btn btn-green" href="/blog/"><T k="readLatest" /></Link>
               </p>
             </aside>
           </div>
@@ -202,37 +199,32 @@ export default function HomePage() {
         <div className="container">
           <div className="about-grid">
             <div data-reveal>
-              <p className="eyebrow">About ZEBIS</p>
-              <h2 style={{ fontSize: "clamp(1.8rem,3.4vw,2.5rem)" }}>Impact Beyond Boundaries</h2>
-              <p className="section-intro">
-                ZEBIS is a non-profit initiative sharing daily insights and
-                practical ideas across health, education, social justice,
-                environment, sustainable communities, economic opportunity and
-                inclusion.
-              </p>
+              <p className="eyebrow"><T k="aboutZebis" /></p>
+              <h2 style={{ fontSize: "clamp(1.8rem,3.4vw,2.5rem)" }}><T k="tagline" /></h2>
+              <p className="section-intro"><T k="aboutText" /></p>
               <div className="pill-row" style={{ marginTop: 20 }}>
-                <Link className="btn btn-primary" href="/about/">More about ZEBIS</Link>
-                <Link className="btn" href="/contact/">Contact us</Link>
+                <Link className="btn btn-primary" href="/about/"><T k="moreAbout" /></Link>
+                <Link className="btn" href="/contact/"><T k="contactUs" /></Link>
               </div>
             </div>
             <div className="hero-photo" data-reveal>
               <Image src={`${process.env.NEXT_PUBLIC_BASE_PATH || ""}/images/community.jpg`} alt="People sitting together looking at the sea — dummy picture"
                 width={900} height={600} sizes="(max-width: 1024px) 100vw, 560px" />
-              <span className="dummy-badge">Dummy picture</span>
+              <span className="dummy-badge"><T k="dummyPicture" /></span>
             </div>
           </div>
           <div className="goals-grid">
             <div className="goal" data-reveal>
-              <h3>Peace and prosperity</h3>
-              <p>Communities where every person can live with dignity, health, learning, fairness and opportunity.</p>
+              <h3><T k="goal1T" /></h3>
+              <p><T k="goal1" /></p>
             </div>
             <div className="goal" data-reveal>
-              <h3>A living planet</h3>
-              <p>Climate action that protects oceans, forests, farms and cities for future generations.</p>
+              <h3><T k="goal2T" /></h3>
+              <p><T k="goal2" /></p>
             </div>
             <div className="goal" data-reveal>
-              <h3>Learning and care</h3>
-              <p>Education and health services that reach everyone, including people far from a city.</p>
+              <h3><T k="goal3T" /></h3>
+              <p><T k="goal3" /></p>
             </div>
           </div>
         </div>

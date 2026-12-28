@@ -1,46 +1,44 @@
+"use client";
+
 import Link from "next/link";
+import { CAT_KEYS, useLang } from "../lib/i18n";
 import { CATEGORIES, DOMAINS } from "../lib/data";
 
 export default function Footer() {
+  const { t } = useLang();
   return (
     <footer className="site-footer">
       <div className="container footer-grid">
         <div>
           <p className="footer-logo">ZEBIS</p>
-          <p className="footer-note">
-            Impact Beyond Boundaries. A non-profit initiative sharing facts,
-            research and practical ideas on the goals that shape daily life.
-          </p>
-          <p className="footer-note">
-            This is a design prototype. Articles marked dummy content are
-            placeholders and are not published research.
-          </p>
+          <p className="footer-note">{t("footerNote1")}</p>
+          <p className="footer-note">{t("footerNote2")}</p>
         </div>
         <nav aria-label="Categories">
-          <h3>Categories</h3>
+          <h3>{t("categories")}</h3>
           {CATEGORIES.map((c) => (
             <Link key={c.slug} href={`/categories/${c.slug}/`}>
-              {c.name}
+              {t(CAT_KEYS[c.slug])}
             </Link>
           ))}
         </nav>
         <nav aria-label="Domains and pages">
-          <h3>Domains</h3>
+          <h3>{t("domains")}</h3>
           {DOMAINS.map((d) => (
             <Link key={d.slug} href={`/domains/${d.slug}/`}>
-              {d.name}
+              {t(d.slug)}
             </Link>
           ))}
           <h3 className="footer-subhead">ZEBIS</h3>
-          <Link href="/about/">About</Link>
-          <Link href="/blog/">Latest articles</Link>
-          <Link href="/search/">Search</Link>
-          <Link href="/contact/">Contact</Link>
+          <Link href="/about/">{t("about")}</Link>
+          <Link href="/blog/">{t("latest")}</Link>
+          <Link href="/search/">{t("search")}</Link>
+          <Link href="/contact/">{t("contact")}</Link>
         </nav>
       </div>
       <div className="footer-bottom">
         <div className="container">
-          <span>© 2026 ZEBIS. Prototype build — real content pending.</span>
+          <span>{t("footerBottom")}</span>
         </div>
       </div>
     </footer>

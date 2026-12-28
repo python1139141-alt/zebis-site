@@ -1,4 +1,5 @@
-import { IBM_Plex_Sans, Source_Serif_4 } from "next/font/google";
+import { IBM_Plex_Sans, Source_Serif_4, Noto_Sans_Arabic } from "next/font/google";
+import { LanguageProvider, SkipLink } from "../lib/i18n";
 import "./globals.css";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
@@ -11,6 +12,12 @@ const sans = IBM_Plex_Sans({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
   variable: "--font-sans",
+  display: "swap",
+});
+const arabic = Noto_Sans_Arabic({
+  subsets: ["arabic"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-arabic",
   display: "swap",
 });
 const serif = Source_Serif_4({
@@ -37,13 +44,15 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${sans.variable} ${serif.variable}`}>
+    <html lang="en" className={`${sans.variable} ${serif.variable} ${arabic.variable}`}>
       <body>
-        <a className="skip-link" href="#main">Skip to content</a>
-        <Header />
-        <main id="main">{children}</main>
-        <Footer />
-        <Motion />
+        <LanguageProvider>
+          <SkipLink />
+          <Header />
+          <main id="main">{children}</main>
+          <Footer />
+          <Motion />
+        </LanguageProvider>
       </body>
     </html>
   );

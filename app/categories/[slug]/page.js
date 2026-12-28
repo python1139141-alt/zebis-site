@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import ArticleCard from "../../../components/ArticleCard";
 import { CATEGORIES, articlesInCategory, categoryBySlug } from "../../../lib/data";
+import { CAT_KEYS, T } from "../../../lib/i18n";
 
 export function generateStaticParams() {
   return CATEGORIES.map((c) => ({ slug: c.slug }));
@@ -28,11 +29,11 @@ export default async function CategoryPage({ params }) {
     <div className="container">
       <div className="page-head">
         <p className="breadcrumbs">
-          <Link href="/">Home</Link> / <Link href="/categories/">Categories</Link> / {category.name}
+          <Link href="/"><T k="home" /></Link> / <Link href="/categories/"><T k="categories" /></Link> / <T k={CAT_KEYS[category.slug]} />
         </p>
-        <p className="eyebrow">Category</p>
-        <h1>{category.name}</h1>
-        <p className="page-lede">{category.description}</p>
+        <p className="eyebrow"><T k="category" /></p>
+        <h1><T k={CAT_KEYS[category.slug]} /></h1>
+        <p className="page-lede"><T k={CAT_KEYS[category.slug] + "_d"} /></p>
       </div>
       <section className="section" style={{ borderTop: "none", paddingTop: 24 }}>
         <div className="card-grid">
@@ -41,10 +42,10 @@ export default async function CategoryPage({ params }) {
           ))}
         </div>
         <div className="related">
-          <h2>Other categories</h2>
+          <h2><T k="otherCategories" /></h2>
           <div className="topic-list">
             {others.map((c) => (
-              <Link key={c.slug} href={`/categories/${c.slug}/`}>{c.name}</Link>
+              <Link key={c.slug} href={`/categories/${c.slug}/`}><T k={CAT_KEYS[c.slug]} /></Link>
             ))}
           </div>
         </div>

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import ContactForm from "../../components/ContactForm";
+import { T } from "../../lib/i18n";
 
 export const metadata = {
   title: "Contact",
@@ -10,11 +11,9 @@ export default function ContactPage() {
   return (
     <div className="container">
       <div className="page-head">
-        <p className="breadcrumbs"><Link href="/">Home</Link> / Contact</p>
-        <h1>Contact ZEBIS</h1>
-        <p className="page-lede">
-          For questions about articles, categories or working with ZEBIS.
-        </p>
+        <p className="breadcrumbs"><Link href="/"><T k="home" /></Link> / <T k="contact" /></p>
+        <h1><T k="contactZebis" /></h1>
+        <p className="page-lede"><T k="contactLede" /></p>
       </div>
       <ContactForm />
     </div>

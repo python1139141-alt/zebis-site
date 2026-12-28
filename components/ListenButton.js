@@ -1,13 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { LANGS, translateTexts, useLang } from "../lib/i18n";
 
-const LANGUAGES = [
-  { code: "en-US", label: "English" },
-  { code: "ur-PK", label: "Urdu" },
-  { code: "hi-IN", label: "Hindi" },
-  { code: "ar-SA", label: "Arabic" },
-];
+const VOICE = { en: "en-US", fr: "fr-FR", es: "es-ES", ar: "ar-SA" };
 const BARS = [38, 62, 45, 80, 55, 95, 70, 48, 88, 60, 100, 52, 76, 42, 90, 64, 50, 84, 58, 72, 44, 96, 66, 40];
 
 // Pretty audio player card. Reads the article aloud with the browser's
@@ -15,7 +11,8 @@ const BARS = [38, 62, 45, 80, 55, 95, 70, 48, 88, 60, 100, 52, 76, 42, 90, 64, 5
 export default function ListenButton({ title, paragraphs }) {
   const [supported, setSupported] = useState(true);
   const [status, setStatus] = useState("idle"); // idle | playing | paused
-  const [lang, setLang] = useState("en-US");
+  const { lang: siteLang, t } = useLang();
+  const lang = VOICE[siteLang] || "en-US";
   const [rate, setRate] = useState(1);
   const [voiceNote, setVoiceNote] = useState("");
   const [progress, setProgress] = useState(0); // sentences done
@@ -26,6 +23,15 @@ export default function ListenButton({ title, paragraphs }) {
   const rateRef = useRef(rate);
   langRef.current = lang;
   rateRef.current = rate;
+
+  useEffect(() => {
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+    }
+    setStatus("idle");
+    setProgress(0);
+    setTotal(0);
+  }, [siteLang]);
 
   useEffect(() => {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) {
@@ -70,7 +76,7 @@ export default function ListenButton({ title, paragraphs }) {
     window.speechSynthesis.speak(utterance);
   }
 
-  function play() {
+  async function play() {
     if (!supported) return;
     if (status === "paused") {
       window.speechSynthesis.resume();
@@ -78,7 +84,10 @@ export default function ListenButton({ title, paragraphs }) {
       return;
     }
     window.speechSynthesis.cancel();
-    const text = [title, ...paragraphs].join(" ");
+    // Read the article in the selected site language (auto-translated
+    // text if available, English fallback if translation is unavailable).
+    const parts = await translateTexts([title, ...paragraphs], siteLang);
+    const text = parts.join(" ");
     queueRef.current = text.match(/[^.!?]+[.!?]+|\S[^.!?]*$/g) || [text];
     indexRef.current = 0;
     setTotal(queueRef.current.length);
@@ -86,8 +95,8 @@ export default function ListenButton({ title, paragraphs }) {
     const voice = pickVoice(lang);
     setVoiceNote(
       voice
-        ? `Using your device voice: ${voice.name}.`
-        : "No matching voice was found on this device, so the default voice will be used."
+        ? `${t("usingVoice")} ${voice.name}.`
+        : t("noVoice")
     );
     setStatus("playing");
     speakNext();
@@ -108,22 +117,19 @@ export default function ListenButton({ title, paragraphs }) {
   if (!supported) {
     return (
       <div className="listen-box">
-        <p className="listen-title">Listen to this article</p>
-        <p className="listen-note">
-          Audio playback is not available in this browser. Please try a recent
-          version of Chrome, Edge, Safari or Firefox.
-        </p>
+        <p className="listen-title">{t("listenTitle")}</p>
+        <p className="listen-note">{t("audioUnavailable")}</p>
       </div>
     );
   }
 
   const pct = total ? Math.round((progress / total) * 100) : 0;
   const stateLabel =
-    status === "playing" ? "Playing…" : status === "paused" ? "Paused" : "Ready to play";
+    status === "playing" ? t("playing") : status === "paused" ? t("paused") : t("ready");
 
   return (
     <div className={`listen-box${status === "playing" ? " is-playing" : ""}`}>
-      <p className="listen-title">Listen to this article</p>
+      <p className="listen-title">{t("listenTitle")}</p>
       <p className={`listen-state${status === "playing" ? " playing" : ""}`} role="status" aria-live="polite">
         <span className="dot" aria-hidden="true" />
         {stateLabel}
@@ -131,11 +137,11 @@ export default function ListenButton({ title, paragraphs }) {
       <div className="listen-main">
         {status !== "playing" ? (
           <button type="button" className="play-btn" onClick={play}
-            aria-label={status === "paused" ? "Resume listening" : "Play article audio"}>
+            aria-label={status === "paused" ? t("resumeAudio") : t("playAudio")}>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
           </button>
         ) : (
-          <button type="button" className="play-btn" onClick={pause} aria-label="Pause article audio">
+          <button type="button" className="play-btn" onClick={pause} aria-label={t("pauseAudio")}>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z" /></svg>
           </button>
         )}
@@ -149,19 +155,14 @@ export default function ListenButton({ title, paragraphs }) {
         <div className="listen-progress-fill" style={{ width: `${pct}%` }} />
       </div>
       <p className="listen-progress-label">
-        {total ? `${pct}% listened` : "Press play — the article will be read aloud"}
+        {total ? `${pct}% ${t("listened")}` : t("pressPlay")}
       </p>
       <div className="listen-controls">
+        <span className="listen-lang">
+          {t("voiceLanguage")}: {(LANGS.find((l) => l.code === siteLang) || LANGS[0]).name}
+        </span>
         <label>
-          Voice language
-          <select value={lang} onChange={(e) => setLang(e.target.value)}>
-            {LANGUAGES.map((l) => (
-              <option key={l.code} value={l.code}>{l.label}</option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Speed
+          {t("speed")}
           <select value={rate} onChange={(e) => setRate(parseFloat(e.target.value))}>
             <option value={0.75}>0.75×</option>
             <option value={1}>1×</option>
@@ -170,15 +171,10 @@ export default function ListenButton({ title, paragraphs }) {
           </select>
         </label>
         <button type="button" className="btn stop-btn" onClick={stop} disabled={status === "idle"}>
-          Stop
+          {t("stop")}
         </button>
       </div>
-      <p className="listen-note">
-        The voice comes from your own device or browser, so quality and the
-        languages available depend on your device. Selecting a language
-        changes the voice used; it does not translate the article text, which
-        is dummy content in this prototype.
-      </p>
+      <p className="listen-note">{t("listenNote")}</p>
       {voiceNote ? <p className="listen-note">{voiceNote}</p> : null}
     </div>
   );

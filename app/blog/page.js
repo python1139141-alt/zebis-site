@@ -1,6 +1,7 @@
 import Link from "next/link";
 import ArticleCard from "../../components/ArticleCard";
 import { ARTICLES } from "../../lib/data";
+import { T } from "../../lib/i18n";
 
 export const metadata = {
   title: "Latest articles",
@@ -11,12 +12,9 @@ export default function BlogPage() {
   return (
     <div className="container">
       <div className="page-head">
-        <p className="breadcrumbs"><Link href="/">Home</Link> / Latest articles</p>
-        <h1>Latest articles</h1>
-        <p className="page-lede">
-          Every article below is dummy content for design preview, marked as
-          such on each card. Real articles will replace them before launch.
-        </p>
+        <p className="breadcrumbs"><Link href="/"><T k="home" /></Link> / <T k="latest" /></p>
+        <h1><T k="latest" /></h1>
+        <p className="page-lede"><T k="blogLede" /></p>
       </div>
       <section className="section" style={{ borderTop: "none", paddingTop: 24 }}>
         <div className="card-grid">

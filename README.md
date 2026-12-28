@@ -54,10 +54,37 @@ Speech API (`speechSynthesis`) — play, pause, resume, stop, speed control
 and a voice-language selector (English, Urdu, Hindi, Arabic). There are no
 audio files and no server cost: the voice comes from the visitor's own
 device or browser, so quality and available languages depend on that
-device. Selecting a language changes the voice used; it does **not**
-translate the article text. Natural multi-language audio (translation plus
-studio-quality voices) would need a paid text-to-speech service and is not
+device. The player reads the article in the selected site language
+(auto-translated text, matching voice: en-US / fr-FR / es-ES / ar-SA).
+Studio-quality voices would need a paid text-to-speech service and are not
 included in this prototype.
+
+## Languages: write once, auto-translated (2026-12-28)
+
+Four big languages: **English** (source/default), **Français**, **Español**,
+**العربية**. Articles are written/published in English only; the rest is
+automatic. Language switcher in the header; first visit auto-detects the
+visitor's browser language, the choice is saved in localStorage and manual
+switching overrides it. Arabic switches the whole layout to RTL with the
+Noto Sans Arabic font.
+
+How it works in this static prototype (`lib/i18n.js`):
+
+- UI chrome (nav, headings, buttons, categories, domains, footer, dummy
+  labels, voice player) uses a hand-written fr/es/ar dictionary, so
+  design-critical text is exact and instant.
+- Article titles, excerpts, body, tags and chart labels are auto-translated
+  in the browser via a free no-key API (MyMemory, with the Google Translate
+  endpoint as backup), chunked under the ~500-character limit, batched, and
+  cached in memory + localStorage. If the API is rate-limited or down, the
+  English text stays visible — the page never breaks. A small
+  "Translating…" pill shows while content is being translated.
+
+**Production:** move content translation to publish time — when an article
+is published, translate it once on the server with a paid quality service
+(e.g. DeepL/Google Cloud Translation), store the fr/es/ar versions, and
+serve ready pages. That gives better quality, SEO-friendly language URLs,
+and no per-visitor API limits. Budget for that service in the client terms.
 
 ## Status
 

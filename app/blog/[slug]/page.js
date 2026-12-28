@@ -12,6 +12,7 @@ import {
   formatDate,
   relatedArticles,
 } from "../../../lib/data";
+import { AutoText, CAT_KEYS, T } from "../../../lib/i18n";
 
 export function generateStaticParams() {
   return ARTICLES.map((a) => ({ slug: a.slug }));
@@ -41,9 +42,9 @@ export default async function ArticlePage({ params }) {
     <div className="container">
       <div className="page-head">
         <p className="breadcrumbs">
-          <Link href="/">Home</Link> /{" "}
-          <Link href={`/categories/${category.slug}/`}>{category.name}</Link> /{" "}
-          {article.title}
+          <Link href="/"><T k="home" /></Link> /{" "}
+          <Link href={`/categories/${category.slug}/`}><T k={CAT_KEYS[category.slug]} /></Link> /{" "}
+          <AutoText text={article.title} />
         </p>
       </div>
 
@@ -51,18 +52,18 @@ export default async function ArticlePage({ params }) {
         <article className="article-wrap">
           <p className="card-meta">
             <Link href={`/categories/${category.slug}/`} className={`cat-label ${category.accent}`}>
-              {category.name}
+              <T k={CAT_KEYS[category.slug]} />
             </Link>
-            <span className="dummy-badge">Dummy content</span>
+            <span className="dummy-badge"><T k="dummyContent" /></span>
           </p>
-          <h1>{article.title}</h1>
-          <p className="article-standfirst">{article.excerpt}</p>
+          <h1><AutoText text={article.title} /></h1>
+          <p className="article-standfirst"><AutoText text={article.excerpt} /></p>
           <div className="article-byline">
-            <span>By ZEBIS Team</span>
+            <span><T k="byTeam" /></span>
             <span>{formatDate(article.date)}</span>
-            <span>{article.readingTime} min read</span>
+            <span>{article.readingTime} <T k="minRead" /></span>
             <span>
-              Domain: <Link href={`/domains/${domain.slug}/`}>{domain.name}</Link>
+              <T k="domain" />: <Link href={`/domains/${domain.slug}/`}><T k={domain.slug} /></Link>
             </span>
           </div>
 
@@ -70,33 +71,28 @@ export default async function ArticlePage({ params }) {
             <Image src={`${process.env.NEXT_PUBLIC_BASE_PATH || ""}${article.image}`} alt={`${article.title} — dummy picture`}
               width={1000} height={600} priority
               sizes="(max-width: 1024px) 100vw, 820px" />
-            <span className="dummy-badge">Dummy picture</span>
+            <span className="dummy-badge"><T k="dummyPicture" /></span>
           </figure>
-          <p className="img-caption">
-            Dummy picture for design preview — a real, relevant photo will sit here at launch.
-          </p>
+          <p className="img-caption"><T k="imgCaption" /></p>
 
-          <p className="dummy-notice">
-            This is dummy content for design preview. The text, date and
-            reading time are placeholders and are not published research.
-          </p>
+          <p className="dummy-notice"><T k="dummyNotice" /></p>
 
           <div className="article-body">
             {article.body.map((paragraph, i) => (
-              <p key={i}>{paragraph}</p>
+              <p key={i}><AutoText text={paragraph} /></p>
             ))}
           </div>
 
           <div className="tag-list" aria-label="Keywords">
             {article.tags.map((tag) => (
-              <span key={tag}>{tag}</span>
+              <span key={tag}><AutoText text={tag} /></span>
             ))}
           </div>
           <p>
-            Filed under{" "}
-            <Link href={`/categories/${category.slug}/`}>{category.name}</Link>{" "}
-            · Domain{" "}
-            <Link href={`/domains/${domain.slug}/`}>{domain.name}</Link>
+            <T k="filedUnder" />{" "}
+            <Link href={`/categories/${category.slug}/`}><T k={CAT_KEYS[category.slug]} /></Link>{" "}
+            · <T k="domain" />{" "}
+            <Link href={`/domains/${domain.slug}/`}><T k={domain.slug} /></Link>
           </p>
         </article>
 
@@ -105,14 +101,14 @@ export default async function ArticlePage({ params }) {
 
           {related.length ? (
             <div className="side-box">
-              <h3>Related articles</h3>
+              <h3><T k="related" /></h3>
               <div className="side-related">
                 {related.map((a) => (
                   <Link key={a.slug} href={`/blog/${a.slug}/`}>
                     <Image src={`${process.env.NEXT_PUBLIC_BASE_PATH || ""}${a.image}`} alt="" width={172} height={132} />
                     <span>
-                      <strong>{a.title}</strong>
-                      <small>{formatDate(a.date)} · {a.readingTime} min read · Dummy</small>
+                      <strong><AutoText text={a.title} /></strong>
+                      <small>{formatDate(a.date)} · {a.readingTime} <T k="minRead" /> · <T k="dummy" /></small>
                     </span>
                   </Link>
                 ))}
@@ -121,12 +117,12 @@ export default async function ArticlePage({ params }) {
           ) : null}
 
           <div className="side-box">
-            <h3>Browse categories</h3>
+            <h3><T k="browseCategories" /></h3>
             <div className="pill-row">
               {CATEGORIES.map((c, i) => (
                 <Link key={c.slug} className={i % 2 ? "pill green" : "pill"}
                   href={`/categories/${c.slug}/`}>
-                  {c.short}
+                  <T k={CAT_KEYS[c.slug] + "_short"} />
                 </Link>
               ))}
             </div>
@@ -136,7 +132,7 @@ export default async function ArticlePage({ params }) {
 
       {related.length ? (
         <div className="related" style={{ paddingBottom: 64 }}>
-          <h2>More to read</h2>
+          <h2><T k="moreToRead" /></h2>
           <div className="card-grid">
             {related.map((a) => (
               <ArticleCard key={a.slug} article={a} />
