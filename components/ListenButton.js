@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { LANGS, translateTexts, useLang } from "../lib/i18n";
+import { createSpeechSession } from "../lib/speechSession.mjs";
 
 const VOICE = { en: "en-US", fr: "fr-FR", es: "es-ES", ar: "ar-SA" };
 const SPEEDS = [0.75, 1, 1.25, 1.5];
@@ -25,36 +26,63 @@ export default function ListenButton({ title, paragraphs }) {
   const [voiceNote, setVoiceNote] = useState("");
   const [progress, setProgress] = useState(0); // sentences done
   const [total, setTotal] = useState(0);
-  const queueRef = useRef([]);
-  const indexRef = useRef(0);
-  const langRef = useRef(lang);
-  const rateRef = useRef(rate);
   const mainRef = useRef(null);
-  langRef.current = lang;
-  rateRef.current = rate;
+  const sessionRef = useRef(null);
 
-  // Language switch: stop any speech, reset cleanly.
-  useEffect(() => {
-    if (typeof window !== "undefined" && "speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
+  // One speech session for both players (main + sticky). The session
+  // guards every utterance callback with a generation token, so the
+  // onend that cancel() fires can never chain another sentence after
+  // Stop, language change, or leaving this article page.
+  function getSession() {
+    if (!sessionRef.current) {
+      sessionRef.current = createSpeechSession({
+        synth: window.speechSynthesis,
+        makeUtterance: (text) => new SpeechSynthesisUtterance(text),
+        onProgress: (done, all) => {
+          setProgress(done);
+          setTotal(all);
+        },
+        onFinish: () => setStatus("idle"),
+      });
     }
+    return sessionRef.current;
+  }
+
+  function resetPlayer() {
     setStatus("idle");
     setBusy(false);
     setProgress(0);
     setTotal(0);
     setVoiceNote("");
-    indexRef.current = 0;
-    queueRef.current = [];
+  }
+
+  // Language switch: full stop (invalidates pending callbacks and any
+  // in-flight translation), reset cleanly.
+  useEffect(() => {
+    if (sessionRef.current) sessionRef.current.stop();
+    resetPlayer();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [siteLang]);
 
   useEffect(() => {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) {
       setSupported(false);
+      return;
     }
+    // Leaving the page entirely (close tab, back to another site):
+    // stop speech so it never continues outside this article.
+    const onPageHide = () => {
+      if (sessionRef.current) sessionRef.current.stop();
+      resetPlayer();
+    };
+    window.addEventListener("pagehide", onPageHide);
     return () => {
-      if (typeof window !== "undefined" && "speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-      }
+      window.removeEventListener("pagehide", onPageHide);
+      // Unmount = client navigation to another page. Dispose cancels
+      // speech AND invalidates callbacks, so the cancel echo cannot
+      // start the next sentence on the next page.
+      if (sessionRef.current) sessionRef.current.dispose();
+      sessionRef.current = null;
     };
   }, []);
 
@@ -79,72 +107,50 @@ export default function ListenButton({ title, paragraphs }) {
     );
   }
 
-  function speakNext() {
-    const queue = queueRef.current;
-    if (indexRef.current >= queue.length) {
-      setStatus("idle");
-      setProgress(queue.length);
-      indexRef.current = 0;
-      return;
-    }
-    const utterance = new SpeechSynthesisUtterance(queue[indexRef.current]);
-    utterance.lang = langRef.current;
-    utterance.rate = rateRef.current;
-    const voice = pickVoice(langRef.current);
-    if (voice) utterance.voice = voice;
-    const advance = () => {
-      indexRef.current += 1;
-      setProgress(indexRef.current);
-      speakNext();
-    };
-    utterance.onend = advance;
-    utterance.onerror = advance;
-    window.speechSynthesis.speak(utterance);
-  }
-
   async function play() {
-    if (!supported || busy) return;
-    if (status === "paused") {
-      window.speechSynthesis.resume();
-      setStatus("playing");
+    if (!supported) return;
+    const session = getSession();
+    if (session.getState() === "paused") {
+      if (session.resume()) setStatus("playing");
       return;
     }
-    if (status === "playing") return;
+    if (session.getState() === "playing" || session.getState() === "preparing") return;
+    // Token for this preparation: if the user stops, changes language,
+    // or leaves the page while translation runs, the token goes stale
+    // and the late result below must not start speech.
+    const token = session.begin();
     setBusy(true);
-    window.speechSynthesis.cancel();
     try {
       // Read the article in the selected site language (auto-translated
       // text if available, English fallback if translation is unavailable).
       const parts = await translateTexts([title, ...paragraphs], siteLang);
+      if (!session.isCurrent(token)) return;
       const text = parts.join(" ");
-      queueRef.current = text.match(/[^.!?]+[.!?]+|\S[^.!?]*$/g) || [text];
-      indexRef.current = 0;
-      setTotal(queueRef.current.length);
-      setProgress(0);
+      const chunks = text.match(/[^.!?]+[.!?]+|\S[^.!?]*$/g) || [text];
       const voice = pickVoice(lang);
       setVoiceNote(voice ? `${t("usingVoice")} ${voice.name}.` : t("noVoice"));
       setStatus("playing");
-      speakNext();
+      session.start(chunks, { lang, rate, pickVoice }, token);
     } finally {
-      setBusy(false);
+      if (session.isCurrent(token)) setBusy(false);
     }
   }
 
   function pause() {
-    window.speechSynthesis.pause();
-    setStatus("paused");
+    if (getSession().pause()) setStatus("paused");
   }
 
   function toggle() {
-    if (status === "playing") pause();
+    const state = sessionRef.current ? sessionRef.current.getState() : "idle";
+    if (state === "playing") pause();
     else play();
   }
 
   function stop() {
-    window.speechSynthesis.cancel();
-    indexRef.current = 0;
-    setProgress(0);
-    setStatus("idle");
+    // Full stop from either player: queue cleared, callbacks
+    // invalidated, browser speech cancelled. No voice after this.
+    if (sessionRef.current) sessionRef.current.stop();
+    resetPlayer();
   }
 
   if (!supported) {
@@ -229,7 +235,7 @@ export default function ListenButton({ title, paragraphs }) {
                   type="button"
                   className={`speed-btn${rate === s ? " selected" : ""}`}
                   aria-pressed={rate === s}
-                  onClick={() => setRate(s)}
+                  onClick={() => { setRate(s); if (sessionRef.current) sessionRef.current.setRate(s); }}
                 >
                   {s}×
                 </button>
@@ -241,7 +247,7 @@ export default function ListenButton({ title, paragraphs }) {
             type="button"
             className="btn stop-btn"
             onClick={stop}
-            disabled={status === "idle"}
+            disabled={status === "idle" && !busy}
           >
             <svg viewBox="0 0 24 24" aria-hidden="true" className="stop-icon">
               <path d="M6 6h12v12H6z" />
@@ -286,7 +292,7 @@ export default function ListenButton({ title, paragraphs }) {
           type="button"
           className="sticky-stop-btn"
           onClick={stop}
-          disabled={status === "idle"}
+          disabled={status === "idle" && !busy}
           tabIndex={mainVisible ? -1 : 0}
           aria-label={t("stop")}
         >
