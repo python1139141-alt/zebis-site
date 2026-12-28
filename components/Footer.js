@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useLang } from "../lib/i18n";
 import { CATEGORIES, DOMAINS , CAT_KEYS} from "../lib/data";
 
@@ -10,7 +11,9 @@ export default function Footer() {
     <footer className="site-footer">
       <div className="container footer-grid">
         <div>
-          <p className="footer-logo">ZEBIS</p>
+          <Image src={`${process.env.NEXT_PUBLIC_BASE_PATH || ""}/images/zebis-logo.jpg`}
+            alt="ZEBIS — Impact Beyond Boundaries" width={1000} height={518}
+            className="footer-logo-img" />
           <p className="footer-note">{t("footerNote1")}</p>
           <p className="footer-note">{t("footerNote2")}</p>
         </div>

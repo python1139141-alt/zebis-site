@@ -9,11 +9,10 @@ import {
   articleBySlug,
   categoryBySlug,
   domainBySlug,
-  formatDate,
   relatedArticles,
   CAT_KEYS,
 } from "../../../lib/data";
-import { AutoText, T } from "../../../lib/i18n";
+import { AutoText, DateText, T } from "../../../lib/i18n";
 
 export function generateStaticParams() {
   return ARTICLES.map((a) => ({ slug: a.slug }));
@@ -61,7 +60,7 @@ export default async function ArticlePage({ params }) {
           <p className="article-standfirst"><AutoText text={article.excerpt} /></p>
           <div className="article-byline">
             <span><T k="byTeam" /></span>
-            <span>{formatDate(article.date)}</span>
+            <span><DateText iso={article.date} /></span>
             <span>{article.readingTime} <T k="minRead" /></span>
             <span>
               <T k="domain" />: <Link href={`/domains/${domain.slug}/`}><T k={domain.slug} /></Link>
@@ -109,7 +108,7 @@ export default async function ArticlePage({ params }) {
                     <Image src={`${process.env.NEXT_PUBLIC_BASE_PATH || ""}${a.image}`} alt="" width={172} height={132} />
                     <span>
                       <strong><AutoText text={a.title} /></strong>
-                      <small>{formatDate(a.date)} · {a.readingTime} <T k="minRead" /> · <T k="dummy" /></small>
+                      <small><DateText iso={a.date} /> · {a.readingTime} <T k="minRead" /> · <T k="dummy" /></small>
                     </span>
                   </Link>
                 ))}

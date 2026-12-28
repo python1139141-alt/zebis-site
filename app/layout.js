@@ -34,6 +34,10 @@ export const metadata = {
     template: "%s | ZEBIS",
   },
   description: SITE.description,
+  icons: {
+    icon: `${process.env.NEXT_PUBLIC_BASE_PATH || ""}/images/zebis-logo.jpg`,
+    apple: `${process.env.NEXT_PUBLIC_BASE_PATH || ""}/images/zebis-logo.jpg`,
+  },
   openGraph: {
     siteName: "ZEBIS",
     type: "website",
